@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amador da 019</title>
+<meta name="description" content="Tabelas, resultados e transmissões ao vivo dos campeonatos amadores da região.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#f3f5ee; --surface:#ffffff; --ink:#10261a; --muted:#566a5d; --line:#cdd8cc;
+  --pitch:#0f5132; --pitch-ink:#ffffff; --card:#f2c200; --live:#d6362b; --board:#0b1f15; --board-ink:#f3f5ee; --field:#f7f9f3;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --bg:#08140e; --surface:#0f2218; --ink:#eaf1e8; --muted:#97ab9d; --line:#23402f;
+    --pitch:#1f8a56; --board:#03100a; --field:#0b1a12;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.55 "Barlow",system-ui,sans-serif}
+h1,h2,h3{font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;line-height:.95;margin:0;letter-spacing:.01em}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--card);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px}
+.logo{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:1.6rem;text-decoration:none;display:flex;align-items:baseline;gap:6px}
+.logo b{background:var(--card);color:#10261a;padding:0 7px;border-radius:3px}
+nav{display:flex;gap:18px;font-weight:600;align-items:center}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--ink)}
+.badge{font-size:.85rem;font-weight:600;background:var(--ink);color:var(--bg);padding:3px 10px;border-radius:99px}
+@media(max-width:620px){nav a.hide-m{display:none}}
+
+/* hero */
+.hero{padding:44px 0 56px;background:var(--pitch);color:var(--pitch-ink);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;left:50%;top:50%;width:520px;height:520px;border:2px solid rgba(255,255,255,.14);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.hero::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.14);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-weight:900;font-size:clamp(3.2rem,11vw,7.5rem);text-transform:uppercase}
+.hero p.lead{max-width:34ch;font-size:1.25rem;margin:18px 0 26px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:4px;font:600 1rem "Barlow",sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.yt{background:var(--live);color:#fff}
+.btn.ig{background:#fff;color:#10261a}
+.btn.line{background:transparent;color:inherit;border-color:currentColor}
+.btn.sm{padding:7px 14px;font-size:.95rem}
+.btn.danger{background:var(--live);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.55;cursor:wait}
+
+/* placar */
+.board{margin-top:38px;background:var(--board);color:var(--board-ink);border-radius:6px;padding:20px 22px;max-width:620px;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.board small{color:var(--card);font-weight:600;display:flex;align-items:center;gap:8px;font-size:1rem}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--live);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}html{scroll-behavior:auto}}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:10px;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;text-transform:uppercase}
+.score .t{font-size:clamp(1.3rem,4.5vw,2rem)}
+.score .t:last-child{text-align:right}
+.score .x{font-size:clamp(2.2rem,8vw,3.6rem);color:var(--card);white-space:nowrap}
+.board .meta{margin-top:8px;color:#a9bdb0;font-size:.95rem}
+.board .btn{margin-top:14px}
+
+/* sections */
+section{padding:64px 0}
+section h2{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:900;text-transform:uppercase}
+.sub{color:var(--muted);max-width:56ch;margin:10px 0 26px}
+.filters{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:20px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 .95rem "Barlow",sans-serif;border:2px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 16px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.games{display:grid;gap:10px}
+.game{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--pitch);border-radius:4px;padding:14px 16px}
+.game.tv{border-left-color:var(--live)}
+.game.onair{border-left-color:var(--live);box-shadow:0 0 0 2px var(--live)}
+.when{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:700;font-size:1.3rem;line-height:1.05}
+.when span{display:block;font:500 .9rem "Barlow",sans-serif;color:var(--muted)}
+.match{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600;font-size:1.1rem}
+.gols{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:1.6rem;background:var(--ink);color:var(--bg);min-width:34px;text-align:center;border-radius:3px;padding:0 6px;line-height:1.3}
+.vs{color:var(--muted)}
+.where{display:block;font-weight:400;font-size:.92rem;color:var(--muted)}
+.tag{font-weight:600;font-size:.88rem;padding:5px 11px;border-radius:3px;background:var(--live);color:#fff;white-space:nowrap;text-decoration:none}
+.tag.no{background:transparent;color:var(--muted);border:1px solid var(--line)}
+@media(max-width:560px){.game{grid-template-columns:1fr;gap:6px;justify-items:start}}
+.empty{padding:26px;border:2px dashed var(--line);border-radius:6px;color:var(--muted)}
+
+/* sobre */
+#sobre{background:var(--board);color:var(--board-ink)}
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:start}
+@media(max-width:760px){.about{grid-template-columns:1fr}}
+.about-text{margin-top:18px;max-width:60ch}
+.about-text p{margin:0 0 14px}
+.channel{border:2px solid rgba(255,255,255,.25);border-radius:6px;padding:26px}
+.channel h3{font-size:2rem;font-weight:900;text-transform:uppercase;margin-bottom:10px}
+.channel p{margin:0 0 18px;color:#a9bdb0}
+
+/* admin */
+#admin{background:var(--surface);border-top:4px solid var(--card);border-bottom:1px solid var(--line)}
+.panel-note{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:0 0 24px;color:var(--muted);font-size:.95rem}
+.block{margin-top:34px}
+.block h3{font-size:1.7rem;font-weight:900;text-transform:uppercase;margin-bottom:14px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
+input,select{font:400 1rem "Barlow",sans-serif;padding:9px 10px;border:2px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink);width:100%;min-width:0}
+.form .wide{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.arow{border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:10px;background:var(--bg)}
+.arow header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.arow header strong{font-size:1.1rem}
+.arow header span{color:var(--muted);font-size:.92rem}
+.ctrl{display:grid;grid-template-columns:80px 80px 150px 1fr;gap:10px;align-items:end}
+@media(max-width:700px){.ctrl{grid-template-columns:1fr 1fr}.ctrl .url{grid-column:1/-1}}
+.arow .actions{margin-top:12px}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.vrow span{overflow-wrap:anywhere}
+#msg{position:sticky;bottom:0;margin:20px 0 0;padding:12px 16px;border-radius:6px;font-weight:600;background:var(--ink);color:var(--bg)}
+#msg.err{background:var(--live);color:#fff}
+
+/* contato */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.panel{border:2px solid var(--ink);border-radius:6px;padding:26px}
+.panel.y{background:var(--card);color:#10261a;border-color:#10261a}
+.panel h3{font-size:2rem;font-weight:900;text-transform:uppercase;margin-bottom:10px}
+.panel p{margin:0 0 18px}
+.panel.y .btn{background:#10261a;color:#fff}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+#login{background:var(--surface);border-bottom:1px solid var(--line);padding:40px 0}
+#login .form{max-width:560px}
+.btn.nav{padding:6px 14px;font-size:.95rem}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#topo" aria-label="Amador da 019">AMADOR DA <b>019</b></a>
+    <nav aria-label="Principal">
+      <a href="#jogos">Jogos</a>
+      <a href="#sobre">Sobre</a>
+      <a class="hide-m" href="#contato">Contato</a>
+      <a id="navAdmin" href="#admin" hidden>Painel</a>
+      <span class="badge" id="roleBadge" hidden></span>
+      <button class="btn line nav" id="btnLogin" type="button" hidden>Entrar</button>
+      <button class="btn line nav" id="btnLogout" type="button" hidden>Sair</button>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+  <div class="hero">
+    <div class="wrap">
+      <h1>O futebol<br>amador da<br>região no ar.</h1>
+      <p class="lead">Tabelas, horários e resultados dos campeonatos amadores. E os jogos ao vivo no nosso canal.</p>
+      <div class="btns">
+        <a class="btn yt" id="lnkYt" href="#" target="_blank" rel="noopener">Assistir no YouTube</a>
+        <a class="btn ig" id="lnkIg" href="#" target="_blank" rel="noopener">Seguir no Instagram</a>
+      </div>
+      <div class="board" id="board" hidden aria-live="polite"></div>
+    </div>
+  </div>
+
+  <section id="login" hidden>
+    <div class="wrap">
+      <h2>Entrar</h2>
+      <p class="sub">Acesso só para a equipe da Amador da 019.</p>
+      <form class="form" id="fLogin">
+        <label>E-mail<input type="email" name="email" required autocomplete="username"></label>
+        <label>Senha<input type="password" name="senha" required autocomplete="current-password"></label>
+        <div class="actions wide">
+          <button class="btn" type="submit" id="btnDoLogin">Entrar</button>
+          <button class="btn line" type="button" id="btnCancelLogin">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="jogos">
+    <div class="wrap">
+      <h2>Jogos</h2>
+      <p class="sub">Filtre por campeonato. Jogos com botão vermelho passam no YouTube.</p>
+      <div class="filters">
+        <div class="chips" id="tabs" role="group" aria-label="Tipo de lista">
+          <button class="chip" data-tab="prox" aria-pressed="true">Próximos jogos</button>
+          <button class="chip" data-tab="res" aria-pressed="false">Resultados</button>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Filtrar por campeonato"></div>
+      </div>
+      <div class="games" id="games" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="sobre">
+    <div class="wrap about">
+      <div>
+        <h2>Sobre a Amador da 019</h2>
+        <div class="about-text" id="aboutText"></div>
+      </div>
+      <div class="channel">
+        <h3>Nosso canal no YouTube</h3>
+        <p>Jogos ao vivo e para rever, direto dos campos da região.</p>
+        <a class="btn yt" id="lnkYt2" href="#" target="_blank" rel="noopener">Acessar o canal</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="admin" hidden>
+    <div class="wrap">
+      <h2>Painel</h2>
+      <p class="sub" id="adminWho"></p>
+      <p class="panel-note only-admin" hidden>Para dar acesso a mais uma pessoa, crie o usuário dela em Authentication no Supabase e adicione o e-mail na tabela <b>staff</b> como <b>admin</b> (cadastra e exclui jogos) ou <b>operador</b> (só atualiza placar, status e link da live).</p>
+
+      <div class="block only-admin" hidden>
+        <h3 id="gameFormTitle">Cadastrar jogo</h3>
+        <form class="form" id="fGame">
+          <label>Data<input type="date" name="data" required></label>
+          <label>Horário<input type="time" name="hora" required></label>
+          <label>Campeonato<input name="camp" list="campList" required maxlength="60" placeholder="Ex.: Municipal"></label>
+          <label>Time da casa<input name="casa" required maxlength="50"></label>
+          <label>Time visitante<input name="fora" required maxlength="50"></label>
+          <label>Local<input name="local" required maxlength="80" placeholder="Estádio ou campo"></label>
+          <div class="actions wide">
+            <button class="btn" type="submit" id="btnGame">Cadastrar jogo</button>
+            <button class="btn line" type="button" id="btnCancelEdit" hidden>Cancelar edição</button>
+          </div>
+        </form>
+        <datalist id="campList"></datalist>
+      </div>
+
+      <div class="block">
+        <h3>Placar, status e link da live</h3>
+        <div id="adminList"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div id="msg" role="status" hidden></div></div>
+
+  <section id="contato">
+    <div class="wrap split">
+      <div class="panel y">
+        <h3>Seu time na Amador da 019</h3>
+        <p>Organiza um campeonato ou quer transmitir os jogos do seu time? Chame a gente e combinamos a cobertura.</p>
+        <a class="btn" id="lnkWa" href="#" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+      </div>
+      <div class="panel">
+        <h3>Acompanhe todo dia</h3>
+        <p>As tabelas e os resultados saem primeiro no Instagram. Ative as notificações para não perder nenhum jogo.</p>
+        <a class="btn line" id="lnkIg2" href="#" target="_blank" rel="noopener">Abrir o Instagram</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Amador da 019</span>
+    <span>Futebol amador da região</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Configuração. A chave abaixo é a publishable (pública). Nunca coloque a secret aqui. */
+const CONFIG = {
+  supabaseUrl: "https://dsivludwlsxylufjfdvn.supabase.co",
+  supabaseKey: "sb_publishable_C1ljh31jpJPa2_zwDNU4EA_37vIhieH",
+  instagram: "https://www.instagram.com/amadorda019",
+  youtube: "https://youtube.com/@amadorda019",
+  whatsapp: "https://wa.me/5519900000000"
+};
+/* Texto da seção "Sobre". Um item da lista = um parágrafo. */
+const SOBRE = [
+  "A Amador da 019 nasceu da paixão pelo futebol de várzea e dos campeonatos amadores da nossa região. Reunimos num só lugar as tabelas, os horários e os resultados que antes ficavam espalhados.",
+  "Divulgamos os jogos todos os dias no Instagram e transmitimos partidas ao vivo no YouTube, para que familiares, amigos e torcedores acompanhem seu time mesmo de longe.",
+  "Quer ver seu campeonato ou seu time por aqui? Fale com a gente."
+];
+
+const $ = s => document.querySelector(s);
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function safeYT(u){
+  try{
+    const x = new URL(String(u || "").trim());
+    if (x.protocol !== "https:") return "";
+    const h = x.hostname.replace(/^www\./, "").replace(/^m\./, "");
+    return (h === "youtube.com" || h === "youtu.be") ? x.href : "";
+  }catch(e){ return ""; }
+}
+function safeLink(u){ return /^https:\/\//.test(u) ? u : "#"; }
+$("#lnkYt").href = $("#lnkYt2").href = safeLink(CONFIG.youtube);
+$("#lnkIg").href = $("#lnkIg2").href = safeLink(CONFIG.instagram);
+$("#lnkWa").href = safeLink(CONFIG.whatsapp);
+$("#aboutText").append(...SOBRE.map(t => el("p", null, t)));
+
+const sb = window.supabase ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
+const S = { games: [], role: "visitante", user: null, tab: "prox", camp: "Todos", editing: null, loaded: false, failed: false };
+
+function fmtDate(iso){
+  const d = new Date(iso + "T12:00:00");
+  if (isNaN(d)) return iso;
+  const wd = d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+  return wd.charAt(0).toUpperCase() + wd.slice(1) + " " + d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+}
+function todayISO(){ const d = new Date(); const p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()); }
+const hasScore = g => g.status !== "agendado" && g.gols_casa != null && g.gols_fora != null;
+
+let msgTimer;
+function msg(text, err){
+  const m = $("#msg"); m.textContent = text; m.className = err ? "err" : ""; m.hidden = false;
+  clearTimeout(msgTimer); msgTimer = setTimeout(() => { m.hidden = true; }, err ? 8000 : 3500);
+}
+
+/* ---------- parte pública ---------- */
+function matchRow(g){
+  const row = el("div", "match");
+  row.append(el("span", null, g.casa));
+  if (hasScore(g)) row.append(el("span", "gols", String(g.gols_casa)), el("span", "vs", "x"), el("span", "gols", String(g.gols_fora)));
+  else row.append(el("span", "vs", "x"));
+  row.append(el("span", null, g.fora));
+  return row;
+}
+function gameCard(g){
+  const yt = safeYT(g.youtube);
+  const art = el("article", "game" + (g.status === "ao_vivo" ? " onair" : yt ? " tv" : ""));
+  const w = el("div", "when"); w.append(fmtDate(g.data), el("span", null, g.hora));
+  const t = el("div", "teams"); t.append(matchRow(g), el("span", "where", g.camp + ", " + g.local));
+  let act;
+  if (yt){
+    act = el("a", "tag", g.status === "ao_vivo" ? "Ao vivo agora" : g.status === "encerrado" ? "Rever no YouTube" : "Transmissão no YouTube");
+    act.href = yt; act.target = "_blank"; act.rel = "noopener";
+  } else {
+    act = el("span", "tag no", g.status === "encerrado" ? "Encerrado" : g.status === "ao_vivo" ? "Em andamento" : "Sem transmissão");
+  }
+  art.append(w, t, act);
+  return art;
+}
+function renderBoard(){
+  const b = $("#board");
+  const open = S.games.filter(g => g.status !== "encerrado");
+  const today = todayISO();
+  const pick = open.find(g => g.status === "ao_vivo")
+    || open.find(g => g.data >= today && safeYT(g.youtube))
+    || open.find(g => g.data >= today);
+  if (!pick){ b.hidden = true; return; }
+  const yt = safeYT(pick.youtube);
+  b.replaceChildren();
+  const label = el("small");
+  if (pick.status === "ao_vivo") label.append(el("span", "dot"), "Ao vivo agora");
+  else label.append(yt ? "Próxima transmissão" : "Próximo jogo");
+  const sc = el("div", "score");
+  sc.append(el("div", "t", pick.casa), el("div", "x", hasScore(pick) ? pick.gols_casa + " x " + pick.gols_fora : "x"), el("div", "t", pick.fora));
+  b.append(label, sc, el("div", "meta", fmtDate(pick.data) + " às " + pick.hora + ". " + pick.camp + ", " + pick.local));
+  if (yt){ const a = el("a", "btn yt", pick.status === "ao_vivo" ? "Assistir agora" : "Ver no YouTube"); a.href = yt; a.target = "_blank"; a.rel = "noopener"; b.append(a); }
+  b.hidden = false;
+}
+function renderGames(){
+  const camps = ["Todos", ...new Set(S.games.map(g => g.camp))];
+  if (!camps.includes(S.camp)) S.camp = "Todos";
+  const chips = $("#chips"); chips.replaceChildren();
+  camps.forEach(c => { const b = el("button", "chip", c); b.dataset.c = c; b.setAttribute("aria-pressed", String(c === S.camp)); chips.append(b); });
+  $("#campList").replaceChildren(...camps.slice(1).map(c => { const o = el("option"); o.value = c; return o; }));
+  document.querySelectorAll("#tabs .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === S.tab)));
+
+  let list = S.games.filter(g => S.camp === "Todos" || g.camp === S.camp);
+  list = list.filter(g => (g.status === "encerrado") === (S.tab === "res"));
+  list.sort((a, b) => S.tab === "res" ? (b.ts > a.ts ? 1 : -1) : (a.ts > b.ts ? 1 : -1));
+  const box = $("#games"); box.replaceChildren();
+  if (!list.length){
+    const text = S.failed ? "Não foi possível carregar os jogos agora. Tente de novo em instantes."
+      : !S.loaded ? "Carregando jogos..."
+      : S.tab === "res" ? "Nenhum resultado ainda." : "Nenhum jogo marcado por enquanto.";
+    box.append(el("div", "empty", text));
+  } else list.forEach(g => box.append(gameCard(g)));
+}
+
+/* ---------- painel ---------- */
+const isAdmin = () => S.role === "administrador";
+function armDelete(btn, fn){
+  let armed = false, t;
+  btn.addEventListener("click", async () => {
+    if (!armed){ armed = true; btn.textContent = "Confirmar exclusão"; t = setTimeout(() => { armed = false; btn.textContent = "Excluir"; }, 4000); return; }
+    clearTimeout(t); btn.disabled = true;
+    try{ await fn(); msg("Excluído."); }catch(e){ msg("Não foi possível excluir. Tente de novo.", true); btn.disabled = false; }
+  });
+}
+const num = v => { v = String(v).trim(); return v === "" ? null : Math.min(99, Math.max(0, parseInt(v, 10) || 0)); };
+
+function adminRow(g){
+  const row = el("div", "arow");
+  const head = el("header"); head.append(el("strong", null, g.casa + " x " + g.fora), el("span", null, fmtDate(g.data) + " às " + g.hora + ", " + g.camp));
+  const ctrl = el("div", "ctrl");
+  const mk = (label, node, cls) => { const l = el("label", cls); l.append(label, node); return l; };
+  const gc = el("input"); gc.type = "number"; gc.min = 0; gc.max = 99; if (g.gols_casa != null) gc.value = g.gols_casa;
+  const gf = el("input"); gf.type = "number"; gf.min = 0; gf.max = 99; if (g.gols_fora != null) gf.value = g.gols_fora;
+  const st = el("select");
+  [["agendado", "Agendado"], ["ao_vivo", "Ao vivo"], ["encerrado", "Encerrado"]].forEach(([v, t]) => { const o = el("option", null, t); o.value = v; if (v === g.status) o.selected = true; st.append(o); });
+  const yt = el("input"); yt.type = "url"; yt.placeholder = "https://www.youtube.com/watch?v=..."; yt.value = g.youtube || "";
+  ctrl.append(mk("Gols " + g.casa.slice(0, 10), gc), mk("Gols " + g.fora.slice(0, 10), gf), mk("Status", st), mk("Link da live no YouTube", yt, "url"));
+  const acts = el("div", "actions");
+  const save = el("button", "btn sm", "Salvar placar"); save.type = "button";
+  save.addEventListener("click", async () => {
+    const raw = yt.value.trim();
+    if (raw && !safeYT(raw)){ msg("Link inválido. Use um link https do YouTube.", true); return; }
+    save.disabled = true;
+    const { data, error } = await sb.from("games").update({ status: st.value, gols_casa: num(gc.value), gols_fora: num(gf.value), youtube: raw ? safeYT(raw) : "" }).eq("id", g.id).select();
+    if (error || !data || !data.length) msg("Não foi possível salvar. Entre de novo e tente outra vez.", true);
+    else { msg("Salvo: " + g.casa + " x " + g.fora + "."); await loadGames(); }
+    save.disabled = false;
+  });
+  acts.append(save);
+  if (isAdmin()){
+    const ed = el("button", "btn line sm", "Editar jogo"); ed.type = "button";
+    ed.addEventListener("click", () => startEdit(g));
+    const del = el("button", "btn danger sm", "Excluir"); del.type = "button";
+    armDelete(del, async () => {
+      const { data, error } = await sb.from("games").delete().eq("id", g.id).select();
+      if (error || !data || !data.length) throw new Error("falhou");
+      await loadGames();
+    });
+    acts.append(ed, del);
+  }
+  row.append(head, ctrl, acts);
+  return row;
+}
+let pendingAdmin = false;
+function renderAdmin(){
+  const list = $("#adminList");
+  if (list.contains(document.activeElement) && document.activeElement !== list){ pendingAdmin = true; return; }
+  pendingAdmin = false;
+  list.replaceChildren();
+  const gs = [...S.games].sort((a, b) => b.ts > a.ts ? 1 : -1);
+  if (!gs.length) list.append(el("div", "empty", isAdmin() ? "Nenhum jogo ainda. Cadastre o primeiro no formulário acima." : "Nenhum jogo cadastrado. Peça a um administrador para cadastrar."));
+  gs.forEach(g => list.append(adminRow(g)));
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (pendingAdmin) renderAdmin(); }, 50));
+
+function startEdit(g){
+  S.editing = g.id;
+  const f = $("#fGame");
+  ["data", "hora", "camp", "casa", "fora", "local"].forEach(k => f.elements[k].value = g[k] || "");
+  $("#gameFormTitle").textContent = "Editar jogo";
+  $("#btnGame").textContent = "Salvar alterações";
+  $("#btnCancelEdit").hidden = false;
+  f.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function endEdit(){
+  S.editing = null; $("#fGame").reset();
+  $("#gameFormTitle").textContent = "Cadastrar jogo"; $("#btnGame").textContent = "Cadastrar jogo"; $("#btnCancelEdit").hidden = true;
+}
+$("#btnCancelEdit").addEventListener("click", endEdit);
+$("#fGame").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, v = k => f.elements[k].value.trim();
+  const d = { data: v("data"), hora: v("hora"), camp: v("camp"), casa: v("casa"), fora: v("fora"), local: v("local") };
+  if (Object.values(d).some(x => !x)){ msg("Preencha todos os campos do jogo.", true); return; }
+  const btn = $("#btnGame"); btn.disabled = true;
+  let r;
+  if (S.editing) r = await sb.from("games").update(d).eq("id", S.editing).select();
+  else r = await sb.from("games").insert(d).select();
+  if (r.error || !r.data || !r.data.length) msg("Não foi possível salvar o jogo. Só administradores cadastram jogos.", true);
+  else { msg(S.editing ? "Jogo atualizado." : "Jogo cadastrado."); endEdit(); await loadGames(); }
+  btn.disabled = false;
+});
+
+$("#tabs").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b){ S.tab = b.dataset.tab; renderGames(); } });
+$("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b){ S.camp = b.dataset.c; renderGames(); } });
+
+/* ---------- login ---------- */
+function applyRole(){
+  const staff = S.role !== "visitante";
+  $("#admin").hidden = !staff; $("#navAdmin").hidden = !staff;
+  const badge = $("#roleBadge"); badge.hidden = !staff; badge.textContent = S.role === "administrador" ? "Administrador" : "Operador";
+  $("#btnLogin").hidden = !!S.user; $("#btnLogout").hidden = !S.user;
+  document.querySelectorAll(".only-admin").forEach(n => n.hidden = !isAdmin());
+  $("#adminWho").textContent = isAdmin()
+    ? "Você é administrador: cadastra jogos, atualiza placares e links das lives."
+    : "Você é operador: atualiza placar, status e link da live de cada jogo.";
+}
+async function loadRole(){
+  S.role = "visitante"; S.user = null;
+  if (sb){
+    try{
+      const { data: { session } } = await sb.auth.getSession();
+      S.user = session ? session.user : null;
+      if (S.user){
+        const { data } = await sb.rpc("staff_role");
+        S.role = data === "admin" ? "administrador" : data === "operador" ? "operador" : "visitante";
+      }
+    }catch(e){}
+  }
+  applyRole();
+}
+$("#btnLogin").addEventListener("click", () => { $("#login").hidden = false; $("#login").scrollIntoView({ behavior: "smooth" }); $("#fLogin").elements.email.focus(); });
+$("#btnCancelLogin").addEventListener("click", () => { $("#login").hidden = true; });
+$("#fLogin").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, btn = $("#btnDoLogin"); btn.disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: f.elements.email.value.trim(), password: f.elements.senha.value });
+  btn.disabled = false;
+  if (error){ msg("E-mail ou senha incorretos.", true); return; }
+  f.reset(); $("#login").hidden = true;
+  await loadRole(); renderAll();
+  if (S.role === "visitante") msg("Esta conta não tem acesso ao painel.", true);
+  else $("#admin").scrollIntoView({ behavior: "smooth" });
+});
+$("#btnLogout").addEventListener("click", async () => { await sb.auth.signOut(); await loadRole(); renderAll(); msg("Você saiu."); });
+
+/* ---------- dados ---------- */
+function renderAll(){ renderBoard(); renderGames(); if (S.role !== "visitante") renderAdmin(); }
+async function loadGames(){
+  if (!sb){ S.failed = true; renderAll(); return; }
+  const { data, error } = await sb.from("games").select("*").order("data").order("hora");
+  if (error){ S.failed = !S.loaded; renderAll(); return; }
+  S.failed = false; S.loaded = true;
+  S.games = data.map(g => ({ ...g, ts: g.data + "T" + g.hora }));
+  renderAll();
+}
+(async () => {
+  applyRole(); renderAll();
+  await loadRole();
+  await loadGames();
+  setInterval(() => { if (!document.hidden) loadGames(); }, 30000);
+})();
+</script>
+</body>
+</html>
