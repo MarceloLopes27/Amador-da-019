@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amador da 019</title>
-<meta name="description" content="Tabelas, resultados e transmissões ao vivo dos campeonatos amadores da região.">
+<meta name="description" content="Tabelas, resultados, times e transmissões ao vivo dos campeonatos amadores da região.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+
 
 :root{
   --bg:#f3f5ee; --surface:#ffffff; --ink:#10261a; --muted:#566a5d; --line:#cdd8cc;
@@ -138,6 +139,50 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 #login{background:var(--surface);border-bottom:1px solid var(--line);padding:40px 0}
 #login .form{max-width:560px}
 .btn.nav{padding:6px 14px;font-size:.95rem}
+
+.muted{color:var(--muted)}
+.link{background:none;border:0;padding:6px 4px;font:600 1rem "Barlow",sans-serif;color:inherit;text-decoration:underline;cursor:pointer}
+
+/* link do time e como chegar */
+.tlink{background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:4px}
+.tlink:hover{text-decoration-color:var(--pitch)}
+.where-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.92rem;color:var(--muted)}
+details.route{position:relative;display:inline-block}
+details.route summary{list-style:none;cursor:pointer;font-weight:600;font-size:.88rem;color:var(--pitch);border:1px solid var(--pitch);border-radius:99px;padding:1px 12px}
+details.route summary::-webkit-details-marker{display:none}
+details.route[open] summary{background:var(--pitch);color:var(--pitch-ink)}
+.route-menu{position:absolute;z-index:3;top:calc(100% + 6px);left:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px;display:grid;gap:2px;min-width:160px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.route-menu a{padding:8px 12px;text-decoration:none;border-radius:4px;font-weight:600;color:var(--ink)}
+.route-menu a:hover{background:var(--field)}
+
+/* times */
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start}
+.team{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--pitch);border-radius:4px}
+.team-head{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:14px 16px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.team-head strong{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:1.5rem;line-height:1}
+.team-head .count{color:var(--muted);font-size:.92rem;white-space:nowrap}
+.roster{padding:0 16px 8px}
+.pl{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.pl .n{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:700;font-size:1.2rem;color:var(--muted);text-align:center}
+.pl .pn{font-weight:600;display:block}
+.pl .where{display:block;font-weight:400;font-size:.9rem;color:var(--muted)}
+.fora{background:var(--card);color:#10261a;font-weight:600;font-size:.8rem;padding:2px 9px;border-radius:3px;white-space:nowrap}
+
+/* painel: times e usuarios */
+details.arow>summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:600;list-style:none}
+details.arow>summary::-webkit-details-marker{display:none}
+details.arow[open]>summary{margin-bottom:8px}
+.prow{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}
+.prow label{flex:1;min-width:120px}
+.prow label.sm{flex:0 0 76px;min-width:76px}
+.prow label.chk{flex:0 0 auto;min-width:0;display:flex;align-items:center;gap:6px;padding-bottom:10px;grid-template-columns:none}
+.prow label.chk input{width:auto}
+.urow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.urow .em{flex:1;min-width:200px;overflow-wrap:anywhere}
+.urow select{width:auto}
+#login{background:var(--surface);border-bottom:1px solid var(--line);padding:40px 0}
+#login .form{max-width:560px}
+.btn.nav{padding:6px 14px;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -147,7 +192,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     <a class="logo" href="#topo" aria-label="Amador da 019">AMADOR DA <b>019</b></a>
     <nav aria-label="Principal">
       <a href="#jogos">Jogos</a>
-      <a href="#sobre">Sobre</a>
+      <a href="#times">Times</a>
+      <a class="hide-m" href="#sobre">Sobre</a>
       <a class="hide-m" href="#contato">Contato</a>
       <a id="navAdmin" href="#admin" hidden>Painel</a>
       <span class="badge" id="roleBadge" hidden></span>
@@ -172,14 +218,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 
   <section id="login" hidden>
     <div class="wrap">
-      <h2>Entrar</h2>
-      <p class="sub">Acesso só para a equipe da Amador da 019.</p>
+      <h2 id="loginTitle">Entrar</h2>
+      <p class="sub" id="loginSub"></p>
       <form class="form" id="fLogin">
         <label>E-mail<input type="email" name="email" required autocomplete="username"></label>
-        <label>Senha<input type="password" name="senha" required autocomplete="current-password"></label>
+        <label>Senha<input type="password" name="senha" required minlength="6" autocomplete="current-password"></label>
+        <label id="lblSenha2" hidden>Repita a senha<input type="password" name="senha2" minlength="6" autocomplete="new-password"></label>
         <div class="actions wide">
           <button class="btn" type="submit" id="btnDoLogin">Entrar</button>
-          <button class="btn line" type="button" id="btnCancelLogin">Cancelar</button>
+          <button class="btn line" type="button" id="btnSwitch">Criar conta</button>
+          <button class="link" type="button" id="btnCancelLogin">Cancelar</button>
         </div>
       </form>
     </div>
@@ -188,7 +236,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   <section id="jogos">
     <div class="wrap">
       <h2>Jogos</h2>
-      <p class="sub">Filtre por campeonato. Jogos com botão vermelho passam no YouTube.</p>
+      <p class="sub">Filtre por campeonato. Toque no nome de um time para ver o elenco. Jogos com botão vermelho passam no YouTube.</p>
       <div class="filters">
         <div class="chips" id="tabs" role="group" aria-label="Tipo de lista">
           <button class="chip" data-tab="prox" aria-pressed="true">Próximos jogos</button>
@@ -200,7 +248,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     </div>
   </section>
 
-  <section id="sobre">
+  <section id="times" style="padding-top:0">
+    <div class="wrap">
+      <h2>Times</h2>
+      <p class="sub">Toque em um time para ver os jogadores, as posições e quem é de fora.</p>
+      <div class="teams-grid" id="teamsGrid"></div>
+    </div>
+  </section>
+
+  <section id="sobre" style="background:var(--board);color:var(--board-ink)">
     <div class="wrap about">
       <div>
         <h2>Sobre a Amador da 019</h2>
@@ -218,7 +274,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     <div class="wrap">
       <h2>Painel</h2>
       <p class="sub" id="adminWho"></p>
-      <p class="panel-note only-admin" hidden>Para dar acesso a mais uma pessoa, crie o usuário dela em Authentication no Supabase e adicione o e-mail na tabela <b>staff</b> como <b>admin</b> (cadastra e exclui jogos) ou <b>operador</b> (só atualiza placar, status e link da live).</p>
+      <p class="panel-note only-master" hidden>Defina quem é administrador na lista de usuários, no fim do painel. Quem cria conta pelo site entra como usuário comum, sem acesso a este painel, até você mudar o perfil.</p>
 
       <div class="block only-admin" hidden>
         <h3 id="gameFormTitle">Cadastrar jogo</h3>
@@ -226,20 +282,37 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
           <label>Data<input type="date" name="data" required></label>
           <label>Horário<input type="time" name="hora" required></label>
           <label>Campeonato<input name="camp" list="campList" required maxlength="60" placeholder="Ex.: Municipal"></label>
-          <label>Time da casa<input name="casa" required maxlength="50"></label>
-          <label>Time visitante<input name="fora" required maxlength="50"></label>
-          <label>Local<input name="local" required maxlength="80" placeholder="Estádio ou campo"></label>
+          <label>Time da casa<input name="casa" list="teamList" required maxlength="50"></label>
+          <label>Time visitante<input name="fora" list="teamList" required maxlength="50"></label>
+          <label>Nome do campo<input name="local" required maxlength="80" placeholder="Estádio ou campo"></label>
+          <label class="wide">Endereço do campo (para o botão Como chegar)<input name="endereco" maxlength="200" placeholder="Rua, número, bairro, cidade"></label>
           <div class="actions wide">
             <button class="btn" type="submit" id="btnGame">Cadastrar jogo</button>
             <button class="btn line" type="button" id="btnCancelEdit" hidden>Cancelar edição</button>
           </div>
         </form>
         <datalist id="campList"></datalist>
+        <datalist id="teamList"></datalist>
       </div>
 
-      <div class="block">
+      <div class="block only-admin" hidden>
         <h3>Placar, status e link da live</h3>
         <div id="adminList"></div>
+      </div>
+
+      <div class="block only-admin" hidden>
+        <h3>Times e jogadores</h3>
+        <form class="form" id="fTeam">
+          <label>Novo time<input name="nome" required maxlength="60" placeholder="Nome do time"></label>
+          <div class="actions"><button class="btn" type="submit">Cadastrar time</button></div>
+        </form>
+        <div id="adminTeams" style="margin-top:16px"></div>
+      </div>
+
+      <div class="block only-master" hidden>
+        <h3>Usuários</h3>
+        <p class="sub" style="margin-top:0">Todos que criaram conta aparecem aqui. Escolha se a pessoa é administrador ou usuário comum.</p>
+        <div id="adminUsers"></div>
       </div>
     </div>
   </section>
@@ -285,6 +358,7 @@ const SOBRE = [
   "Divulgamos os jogos todos os dias no Instagram e transmitimos partidas ao vivo no YouTube, para que familiares, amigos e torcedores acompanhem seu time mesmo de longe.",
   "Quer ver seu campeonato ou seu time por aqui? Fale com a gente."
 ];
+const POSICOES = ["Goleiro", "Zagueiro", "Lateral", "Volante", "Meia", "Atacante"];
 
 const $ = s => document.querySelector(s);
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -303,7 +377,13 @@ $("#lnkWa").href = safeLink(CONFIG.whatsapp);
 $("#aboutText").append(...SOBRE.map(t => el("p", null, t)));
 
 const sb = window.supabase ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
-const S = { games: [], role: "visitante", user: null, tab: "prox", camp: "Todos", editing: null, loaded: false, failed: false };
+const S = {
+  games: [], teams: [], users: [], role: "visitante", user: null,
+  tab: "prox", camp: "Todos", editing: null, openTeam: null, adminOpen: new Set(),
+  loaded: false, failed: false, teamsLoaded: false, teamsFailed: false, authMode: "in", sig: {}
+};
+const isAdmin = () => S.role === "master" || S.role === "administrador";
+const isMaster = () => S.role === "master";
 
 function fmtDate(iso){
   const d = new Date(iso + "T12:00:00");
@@ -317,23 +397,63 @@ const hasScore = g => g.status !== "agendado" && g.gols_casa != null && g.gols_f
 let msgTimer;
 function msg(text, err){
   const m = $("#msg"); m.textContent = text; m.className = err ? "err" : ""; m.hidden = false;
-  clearTimeout(msgTimer); msgTimer = setTimeout(() => { m.hidden = true; }, err ? 8000 : 3500);
+  clearTimeout(msgTimer); msgTimer = setTimeout(() => { m.hidden = true; }, err ? 9000 : 3500);
+}
+/* Executa uma gravação e mostra o motivo real se o banco recusar */
+async function run(q, ok, fail){
+  const { data, error } = await q;
+  if (error || !data || !data.length){
+    const dup = error && error.code === "23505";
+    msg(dup ? "Já existe um registro com esse nome." : fail + (error ? " (" + error.message + ")" : " O banco não aceitou a alteração."), true);
+    return false;
+  }
+  if (ok) msg(ok);
+  return true;
 }
 
-/* ---------- parte pública ---------- */
+/* ---------- parte pública: jogos ---------- */
+function teamByName(n){ const k = String(n).toLowerCase(); return S.teams.find(t => t.nome.toLowerCase() === k); }
+function openTeamPage(id){
+  S.openTeam = id; renderTeams();
+  const c = document.getElementById("team-" + id);
+  (c || $("#times")).scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function teamLabel(nome){
+  const t = teamByName(nome);
+  if (!t) return el("span", null, nome);
+  const b = el("button", "tlink", nome); b.type = "button";
+  b.title = "Ver elenco de " + nome;
+  b.addEventListener("click", () => openTeamPage(t.id));
+  return b;
+}
+function routeEl(addr){
+  const q = encodeURIComponent(addr);
+  const d = el("details", "route"); d.append(el("summary", null, "Como chegar"));
+  const m = el("div", "route-menu");
+  const g = el("a", null, "Abrir no Google Maps"); g.href = "https://www.google.com/maps/dir/?api=1&destination=" + q;
+  const w = el("a", null, "Abrir no Waze"); w.href = "https://waze.com/ul?q=" + q + "&navigate=yes";
+  [g, w].forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+  m.append(g, w); d.append(m);
+  return d;
+}
+document.addEventListener("click", e => {
+  document.querySelectorAll("details.route[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
+});
 function matchRow(g){
   const row = el("div", "match");
-  row.append(el("span", null, g.casa));
+  row.append(teamLabel(g.casa));
   if (hasScore(g)) row.append(el("span", "gols", String(g.gols_casa)), el("span", "vs", "x"), el("span", "gols", String(g.gols_fora)));
   else row.append(el("span", "vs", "x"));
-  row.append(el("span", null, g.fora));
+  row.append(teamLabel(g.fora));
   return row;
 }
 function gameCard(g){
   const yt = safeYT(g.youtube);
   const art = el("article", "game" + (g.status === "ao_vivo" ? " onair" : yt ? " tv" : ""));
   const w = el("div", "when"); w.append(fmtDate(g.data), el("span", null, g.hora));
-  const t = el("div", "teams"); t.append(matchRow(g), el("span", "where", g.camp + ", " + g.local));
+  const where = el("div", "where-row"); where.append(el("span", null, g.camp + ", " + g.local));
+  if (g.endereco) where.append(routeEl(g.endereco));
+  const t = el("div", "teams"); t.append(matchRow(g), where);
   let act;
   if (yt){
     act = el("a", "tag", g.status === "ao_vivo" ? "Ao vivo agora" : g.status === "encerrado" ? "Rever no YouTube" : "Transmissão no YouTube");
@@ -383,23 +503,59 @@ function renderGames(){
   } else list.forEach(g => box.append(gameCard(g)));
 }
 
+/* ---------- parte pública: times ---------- */
+const posOrder = p => POSICOES.indexOf(p.posicao);
+function sortedPlayers(t){ return [...t.players].sort((a, b) => posOrder(a) - posOrder(b) || a.nome.localeCompare(b.nome, "pt-BR")); }
+const countText = n => n === 1 ? "1 jogador" : n + " jogadores";
+function renderTeams(){
+  $("#teamList").replaceChildren(...S.teams.map(t => { const o = el("option"); o.value = t.nome; return o; }));
+  const box = $("#teamsGrid"); box.replaceChildren();
+  if (!S.teams.length){
+    box.append(el("div", "empty", S.teamsFailed ? "Não foi possível carregar os times agora." : !S.teamsLoaded ? "Carregando times..." : "Nenhum time cadastrado ainda."));
+    return;
+  }
+  S.teams.forEach(t => {
+    const open = S.openTeam === t.id;
+    const card = el("div", "team"); card.id = "team-" + t.id;
+    const head = el("button", "team-head"); head.type = "button"; head.setAttribute("aria-expanded", String(open));
+    head.append(el("strong", null, t.nome), el("span", "count", countText(t.players.length)));
+    head.addEventListener("click", () => { S.openTeam = open ? null : t.id; renderTeams(); });
+    card.append(head);
+    if (open){
+      const r = el("div", "roster");
+      const ps = sortedPlayers(t);
+      if (!ps.length) r.append(el("p", "muted", "Elenco ainda não cadastrado."));
+      ps.forEach(p => {
+        const row = el("div", "pl");
+        row.append(el("span", "n", p.numero != null ? String(p.numero) : "-"));
+        const nm = el("div"); nm.append(el("span", "pn", p.nome), el("span", "where", p.posicao));
+        row.append(nm);
+        if (p.de_fora) row.append(el("span", "fora", "De fora"));
+        r.append(row);
+      });
+      card.append(r);
+    }
+    box.append(card);
+  });
+}
+
 /* ---------- painel ---------- */
-const isAdmin = () => S.role === "administrador";
 function armDelete(btn, fn){
   let armed = false, t;
   btn.addEventListener("click", async () => {
-    if (!armed){ armed = true; btn.textContent = "Confirmar exclusão"; t = setTimeout(() => { armed = false; btn.textContent = "Excluir"; }, 4000); return; }
+    if (!armed){ armed = true; btn.textContent = "Confirmar exclusão"; t = setTimeout(() => { armed = false; btn.textContent = btn.dataset.label; }, 4000); return; }
     clearTimeout(t); btn.disabled = true;
-    try{ await fn(); msg("Excluído."); }catch(e){ msg("Não foi possível excluir. Tente de novo.", true); btn.disabled = false; }
+    try{ await fn(); msg("Excluído."); }catch(e){ btn.disabled = false; armed = false; btn.textContent = btn.dataset.label; }
   });
 }
-const num = v => { v = String(v).trim(); return v === "" ? null : Math.min(99, Math.max(0, parseInt(v, 10) || 0)); };
+function delBtn(label){ const b = el("button", "btn danger sm", label); b.type = "button"; b.dataset.label = label; return b; }
+const mk = (label, node, cls) => { const l = el("label", cls); l.append(label, node); return l; };
+const numOrNull = (v, max) => { v = String(v).trim(); return v === "" ? null : Math.min(max, Math.max(0, parseInt(v, 10) || 0)); };
 
 function adminRow(g){
   const row = el("div", "arow");
   const head = el("header"); head.append(el("strong", null, g.casa + " x " + g.fora), el("span", null, fmtDate(g.data) + " às " + g.hora + ", " + g.camp));
   const ctrl = el("div", "ctrl");
-  const mk = (label, node, cls) => { const l = el("label", cls); l.append(label, node); return l; };
   const gc = el("input"); gc.type = "number"; gc.min = 0; gc.max = 99; if (g.gols_casa != null) gc.value = g.gols_casa;
   const gf = el("input"); gf.type = "number"; gf.min = 0; gf.max = 99; if (g.gols_fora != null) gf.value = g.gols_fora;
   const st = el("select");
@@ -412,42 +568,123 @@ function adminRow(g){
     const raw = yt.value.trim();
     if (raw && !safeYT(raw)){ msg("Link inválido. Use um link https do YouTube.", true); return; }
     save.disabled = true;
-    const { data, error } = await sb.from("games").update({ status: st.value, gols_casa: num(gc.value), gols_fora: num(gf.value), youtube: raw ? safeYT(raw) : "" }).eq("id", g.id).select();
-    if (error || !data || !data.length) msg("Não foi possível salvar. Entre de novo e tente outra vez.", true);
-    else { msg("Salvo: " + g.casa + " x " + g.fora + "."); await loadGames(); }
+    const ok = await run(sb.from("games").update({ status: st.value, gols_casa: numOrNull(gc.value, 99), gols_fora: numOrNull(gf.value, 99), youtube: raw ? safeYT(raw) : "" }).eq("id", g.id).select(),
+      "Salvo: " + g.casa + " x " + g.fora + ".", "Não foi possível salvar.");
+    if (ok) await loadGames();
     save.disabled = false;
   });
-  acts.append(save);
-  if (isAdmin()){
-    const ed = el("button", "btn line sm", "Editar jogo"); ed.type = "button";
-    ed.addEventListener("click", () => startEdit(g));
-    const del = el("button", "btn danger sm", "Excluir"); del.type = "button";
-    armDelete(del, async () => {
-      const { data, error } = await sb.from("games").delete().eq("id", g.id).select();
-      if (error || !data || !data.length) throw new Error("falhou");
-      await loadGames();
-    });
-    acts.append(ed, del);
-  }
+  const ed = el("button", "btn line sm", "Editar jogo"); ed.type = "button";
+  ed.addEventListener("click", () => startEdit(g));
+  const del = delBtn("Excluir");
+  armDelete(del, async () => {
+    if (!(await run(sb.from("games").delete().eq("id", g.id).select(), "", "Não foi possível excluir."))) throw new Error("falhou");
+    await loadGames();
+  });
+  acts.append(save, ed, del);
   row.append(head, ctrl, acts);
   return row;
 }
+
+function playerRow(t, p){
+  const row = el("div", "prow");
+  const nome = el("input"); nome.maxLength = 80; nome.placeholder = "Nome do jogador"; nome.value = p ? p.nome : "";
+  const num = el("input"); num.type = "number"; num.min = 0; num.max = 999; if (p && p.numero != null) num.value = p.numero;
+  const pos = el("select");
+  POSICOES.forEach(x => { const o = el("option", null, x); o.value = x; if (p && p.posicao === x) o.selected = true; pos.append(o); });
+  const fora = el("input"); fora.type = "checkbox"; fora.checked = !!(p && p.de_fora);
+  const chk = el("label", "chk"); chk.append(fora, "Jogador de fora");
+  const save = el("button", "btn sm", p ? "Salvar" : "Adicionar jogador"); save.type = "button";
+  save.addEventListener("click", async () => {
+    const name = nome.value.trim();
+    if (!name){ msg("Informe o nome do jogador.", true); return; }
+    const body = { nome: name, numero: numOrNull(num.value, 999), posicao: pos.value, de_fora: fora.checked };
+    save.disabled = true;
+    const q = p ? sb.from("players").update(body).eq("id", p.id).select() : sb.from("players").insert({ ...body, team_id: t.id }).select();
+    const ok = await run(q, p ? "Jogador salvo." : "Jogador adicionado.", "Não foi possível salvar o jogador.");
+    if (ok) await loadTeams();
+    save.disabled = false;
+  });
+  row.append(mk("Nº", num, "sm"), mk("Jogador", nome), mk("Posição", pos), chk, save);
+  if (p){
+    const del = delBtn("Excluir");
+    armDelete(del, async () => {
+      if (!(await run(sb.from("players").delete().eq("id", p.id).select(), "", "Não foi possível excluir o jogador."))) throw new Error("falhou");
+      await loadTeams();
+    });
+    row.append(del);
+  }
+  return row;
+}
+function adminTeam(t){
+  const det = el("details", "arow"); det.open = S.adminOpen.has(t.id);
+  det.addEventListener("toggle", () => { if (det.open) S.adminOpen.add(t.id); else S.adminOpen.delete(t.id); });
+  const sum = el("summary"); sum.append(el("strong", null, t.nome), el("span", "muted", countText(t.players.length)));
+  det.append(sum);
+
+  const rn = el("div", "prow");
+  const ni = el("input"); ni.maxLength = 60; ni.value = t.nome;
+  const sv = el("button", "btn line sm", "Renomear time"); sv.type = "button";
+  sv.addEventListener("click", async () => {
+    const n = ni.value.trim(); if (!n){ msg("Informe o nome do time.", true); return; }
+    sv.disabled = true;
+    const ok = await run(sb.from("teams").update({ nome: n }).eq("id", t.id).select(), "Time renomeado. Se ele já tem jogos, ajuste o nome nos jogos também.", "Não foi possível renomear.");
+    if (ok) await loadTeams();
+    sv.disabled = false;
+  });
+  const dl = delBtn("Excluir time");
+  armDelete(dl, async () => {
+    if (!(await run(sb.from("teams").delete().eq("id", t.id).select(), "", "Não foi possível excluir o time."))) throw new Error("falhou");
+    await loadTeams();
+  });
+  rn.append(mk("Nome do time", ni), sv, dl);
+  det.append(rn);
+  sortedPlayers(t).forEach(p => det.append(playerRow(t, p)));
+  det.append(playerRow(t, null));
+  return det;
+}
+function renderAdminUsers(){
+  const box = $("#adminUsers"); box.replaceChildren();
+  if (!isMaster()) return;
+  if (!S.users.length){ box.append(el("div", "empty", "Nenhum usuário ainda.")); return; }
+  S.users.forEach(u => {
+    const r = el("div", "urow"); r.append(el("span", "em", u.email || "(sem e-mail)"));
+    if (u.role === "master"){ r.append(el("span", "badge", "Master")); }
+    else {
+      const sel = el("select");
+      [["usuario", "Usuário comum"], ["admin", "Administrador"]].forEach(([v, t]) => { const o = el("option", null, t); o.value = v; if (v === u.role) o.selected = true; sel.append(o); });
+      const sv = el("button", "btn sm", "Salvar"); sv.type = "button";
+      sv.addEventListener("click", async () => {
+        sv.disabled = true;
+        const ok = await run(sb.from("profiles").update({ role: sel.value }).eq("id", u.id).select(), "Perfil atualizado: " + u.email + ".", "Não foi possível alterar o perfil.");
+        if (ok) await loadUsers();
+        sv.disabled = false;
+      });
+      r.append(sel, sv);
+    }
+    box.append(r);
+  });
+}
 let pendingAdmin = false;
 function renderAdmin(){
-  const list = $("#adminList");
-  if (list.contains(document.activeElement) && document.activeElement !== list){ pendingAdmin = true; return; }
+  const lists = ["#adminList", "#adminTeams", "#adminUsers"].map($);
+  const ae = document.activeElement;
+  if (ae && ae.matches("input, select, textarea") && lists.some(l => l.contains(ae))){ pendingAdmin = true; return; }
   pendingAdmin = false;
-  list.replaceChildren();
+  const gl = $("#adminList"); gl.replaceChildren();
   const gs = [...S.games].sort((a, b) => b.ts > a.ts ? 1 : -1);
-  if (!gs.length) list.append(el("div", "empty", isAdmin() ? "Nenhum jogo ainda. Cadastre o primeiro no formulário acima." : "Nenhum jogo cadastrado. Peça a um administrador para cadastrar."));
-  gs.forEach(g => list.append(adminRow(g)));
+  if (!gs.length) gl.append(el("div", "empty", "Nenhum jogo ainda. Cadastre o primeiro no formulário acima."));
+  gs.forEach(g => gl.append(adminRow(g)));
+  const tl = $("#adminTeams"); tl.replaceChildren();
+  if (!S.teams.length) tl.append(el("div", "empty", "Nenhum time ainda. Cadastre o primeiro acima."));
+  S.teams.forEach(t => tl.append(adminTeam(t)));
+  renderAdminUsers();
 }
-document.addEventListener("focusout", () => setTimeout(() => { if (pendingAdmin) renderAdmin(); }, 50));
+document.addEventListener("focusout", () => setTimeout(() => { if (pendingAdmin) renderAdmin(); }, 60));
 
 function startEdit(g){
   S.editing = g.id;
   const f = $("#fGame");
-  ["data", "hora", "camp", "casa", "fora", "local"].forEach(k => f.elements[k].value = g[k] || "");
+  ["data", "hora", "camp", "casa", "fora", "local", "endereco"].forEach(k => f.elements[k].value = g[k] || "");
   $("#gameFormTitle").textContent = "Editar jogo";
   $("#btnGame").textContent = "Salvar alterações";
   $("#btnCancelEdit").hidden = false;
@@ -458,33 +695,45 @@ function endEdit(){
   $("#gameFormTitle").textContent = "Cadastrar jogo"; $("#btnGame").textContent = "Cadastrar jogo"; $("#btnCancelEdit").hidden = true;
 }
 $("#btnCancelEdit").addEventListener("click", endEdit);
+$("#fGame").elements.local.addEventListener("change", e => {
+  const f = $("#fGame"); if (f.elements.endereco.value.trim()) return;
+  const k = e.target.value.trim().toLowerCase();
+  const g = S.games.find(x => x.endereco && x.local.toLowerCase() === k);
+  if (g) f.elements.endereco.value = g.endereco;
+});
 $("#fGame").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, v = k => f.elements[k].value.trim();
-  const d = { data: v("data"), hora: v("hora"), camp: v("camp"), casa: v("casa"), fora: v("fora"), local: v("local") };
-  if (Object.values(d).some(x => !x)){ msg("Preencha todos os campos do jogo.", true); return; }
+  const d = { data: v("data"), hora: v("hora"), camp: v("camp"), casa: v("casa"), fora: v("fora"), local: v("local"), endereco: v("endereco") };
+  if (["data", "hora", "camp", "casa", "fora", "local"].some(k => !d[k])){ msg("Preencha todos os campos do jogo.", true); return; }
   const btn = $("#btnGame"); btn.disabled = true;
-  let r;
-  if (S.editing) r = await sb.from("games").update(d).eq("id", S.editing).select();
-  else r = await sb.from("games").insert(d).select();
-  if (r.error || !r.data || !r.data.length) msg("Não foi possível salvar o jogo. Só administradores cadastram jogos.", true);
-  else { msg(S.editing ? "Jogo atualizado." : "Jogo cadastrado."); endEdit(); await loadGames(); }
+  const editing = S.editing;
+  const q = editing ? sb.from("games").update(d).eq("id", editing).select() : sb.from("games").insert(d).select();
+  const ok = await run(q, editing ? "Jogo atualizado." : "Jogo cadastrado.", "Não foi possível salvar o jogo.");
+  if (ok){ endEdit(); await loadGames(); }
   btn.disabled = false;
+});
+$("#fTeam").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, nome = f.elements.nome.value.trim(); if (!nome) return;
+  const ok = await run(sb.from("teams").insert({ nome }).select(), "Time cadastrado. Abra o time para adicionar os jogadores.", "Não foi possível cadastrar o time.");
+  if (ok){ f.reset(); await loadTeams(); }
 });
 
 $("#tabs").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b){ S.tab = b.dataset.tab; renderGames(); } });
 $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b){ S.camp = b.dataset.c; renderGames(); } });
 
-/* ---------- login ---------- */
+/* ---------- login e cadastro ---------- */
 function applyRole(){
-  const staff = S.role !== "visitante";
+  const staff = isAdmin();
   $("#admin").hidden = !staff; $("#navAdmin").hidden = !staff;
-  const badge = $("#roleBadge"); badge.hidden = !staff; badge.textContent = S.role === "administrador" ? "Administrador" : "Operador";
+  const badge = $("#roleBadge"); badge.hidden = !staff; badge.textContent = isMaster() ? "Master" : "Administrador";
   $("#btnLogin").hidden = !!S.user; $("#btnLogout").hidden = !S.user;
-  document.querySelectorAll(".only-admin").forEach(n => n.hidden = !isAdmin());
-  $("#adminWho").textContent = isAdmin()
-    ? "Você é administrador: cadastra jogos, atualiza placares e links das lives."
-    : "Você é operador: atualiza placar, status e link da live de cada jogo.";
+  document.querySelectorAll(".only-admin").forEach(n => n.hidden = !staff);
+  document.querySelectorAll(".only-master").forEach(n => n.hidden = !isMaster());
+  $("#adminWho").textContent = isMaster()
+    ? "Você é o master: gerencia usuários, jogos, placares, times e jogadores."
+    : "Você é administrador: cadastra jogos e times, atualiza placares e links das lives.";
 }
 async function loadRole(){
   S.role = "visitante"; S.user = null;
@@ -494,42 +743,91 @@ async function loadRole(){
       S.user = session ? session.user : null;
       if (S.user){
         const { data } = await sb.rpc("staff_role");
-        S.role = data === "admin" ? "administrador" : data === "operador" ? "operador" : "visitante";
+        S.role = data === "master" ? "master" : data === "admin" ? "administrador" : "usuario";
       }
     }catch(e){}
   }
   applyRole();
+  if (isMaster()) await loadUsers();
 }
-$("#btnLogin").addEventListener("click", () => { $("#login").hidden = false; $("#login").scrollIntoView({ behavior: "smooth" }); $("#fLogin").elements.email.focus(); });
+function setAuthMode(mode){
+  S.authMode = mode;
+  const up = mode === "up", f = $("#fLogin");
+  $("#loginTitle").textContent = up ? "Criar conta" : "Entrar";
+  $("#loginSub").textContent = up
+    ? "Crie sua conta com e-mail e senha. Contas novas são de usuário comum e não têm acesso ao painel de administração."
+    : "Entre com o e-mail e a senha da sua conta.";
+  $("#btnDoLogin").textContent = up ? "Criar conta" : "Entrar";
+  $("#btnSwitch").textContent = up ? "Já tenho conta" : "Criar conta";
+  $("#lblSenha2").hidden = !up; f.elements.senha2.required = up;
+  f.elements.senha.autocomplete = up ? "new-password" : "current-password";
+}
+function showLogin(mode){
+  setAuthMode(mode); $("#login").hidden = false;
+  $("#login").scrollIntoView({ behavior: "smooth" }); $("#fLogin").elements.email.focus();
+}
+$("#btnLogin").addEventListener("click", () => showLogin("in"));
+$("#btnSwitch").addEventListener("click", () => setAuthMode(S.authMode === "in" ? "up" : "in"));
 $("#btnCancelLogin").addEventListener("click", () => { $("#login").hidden = true; });
 $("#fLogin").addEventListener("submit", async e => {
   e.preventDefault();
-  const f = e.target, btn = $("#btnDoLogin"); btn.disabled = true;
-  const { error } = await sb.auth.signInWithPassword({ email: f.elements.email.value.trim(), password: f.elements.senha.value });
+  if (!sb){ msg("Não foi possível conectar. Tente de novo em instantes.", true); return; }
+  const f = e.target, btn = $("#btnDoLogin"), email = f.elements.email.value.trim(), senha = f.elements.senha.value;
+  if (S.authMode === "up"){
+    if (senha !== f.elements.senha2.value){ msg("As senhas não são iguais.", true); return; }
+    btn.disabled = true;
+    const { data, error } = await sb.auth.signUp({ email, password: senha });
+    btn.disabled = false;
+    const jaExiste = error ? /already|registered/i.test(error.message) : (data.user && data.user.identities && data.user.identities.length === 0);
+    if (jaExiste){ msg("Este e-mail já tem cadastro. Use Entrar.", true); setAuthMode("in"); return; }
+    if (error){ msg("Não foi possível criar a conta. " + error.message, true); return; }
+    f.reset();
+    if (data.session){ $("#login").hidden = true; await loadRole(); renderAll(); msg("Conta criada. Você já está logado."); }
+    else { setAuthMode("in"); msg("Conta criada. Enviamos um e-mail para confirmar o cadastro. Depois de confirmar, é só entrar."); }
+    return;
+  }
+  btn.disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email, password: senha });
   btn.disabled = false;
-  if (error){ msg("E-mail ou senha incorretos.", true); return; }
+  if (error){ msg(/confirm/i.test(error.message) ? "Confirme seu e-mail antes de entrar. Procure a mensagem na sua caixa de entrada." : "E-mail ou senha incorretos.", true); return; }
   f.reset(); $("#login").hidden = true;
   await loadRole(); renderAll();
-  if (S.role === "visitante") msg("Esta conta não tem acesso ao painel.", true);
-  else $("#admin").scrollIntoView({ behavior: "smooth" });
+  if (isAdmin()) $("#admin").scrollIntoView({ behavior: "smooth" }); else msg("Você entrou.");
 });
-$("#btnLogout").addEventListener("click", async () => { await sb.auth.signOut(); await loadRole(); renderAll(); msg("Você saiu."); });
+$("#btnLogout").addEventListener("click", async () => { await sb.auth.signOut(); S.users = []; await loadRole(); renderAll(); msg("Você saiu."); });
 
 /* ---------- dados ---------- */
-function renderAll(){ renderBoard(); renderGames(); if (S.role !== "visitante") renderAdmin(); }
+function renderAll(){ renderBoard(); renderGames(); renderTeams(); if (isAdmin()) renderAdmin(); }
+function changed(key, data){ const s = JSON.stringify(data); if (S.sig[key] === s) return false; S.sig[key] = s; return true; }
 async function loadGames(){
   if (!sb){ S.failed = true; renderAll(); return; }
   const { data, error } = await sb.from("games").select("*").order("data").order("hora");
-  if (error){ S.failed = !S.loaded; renderAll(); return; }
+  if (error){ if (!S.loaded){ S.failed = true; renderAll(); } return; }
   S.failed = false; S.loaded = true;
+  if (!changed("games", data)) return;
   S.games = data.map(g => ({ ...g, ts: g.data + "T" + g.hora }));
   renderAll();
 }
+async function loadTeams(){
+  if (!sb) return;
+  const { data, error } = await sb.from("teams").select("*, players(*)").order("nome");
+  if (error){ if (!S.teamsLoaded){ S.teamsFailed = true; renderAll(); } return; }
+  S.teamsFailed = false; S.teamsLoaded = true;
+  if (!changed("teams", data)) return;
+  S.teams = data.map(t => ({ ...t, players: t.players || [] }));
+  renderAll();
+}
+async function loadUsers(){
+  if (!sb || !isMaster()) return;
+  const { data, error } = await sb.from("profiles").select("*").order("created_at");
+  if (error){ msg("Não foi possível carregar os usuários. (" + error.message + ")", true); return; }
+  S.users = data; renderAdminUsers();
+}
 (async () => {
-  applyRole(); renderAll();
+  setAuthMode("in"); applyRole(); renderAll();
   await loadRole();
-  await loadGames();
-  setInterval(() => { if (!document.hidden) loadGames(); }, 30000);
+  await Promise.all([loadGames(), loadTeams()]);
+  setInterval(() => { if (!document.hidden){ loadGames(); loadTeams(); } }, 30000);
 })();
 </script>
 </body>
